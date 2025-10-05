@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: guestbook-deployment
+  labels:
+    app: guestbook
+spec:
+  replicas: 3                    # 3 pods identiques pour la robustesse
+  selector:
+    matchLabels:
+      app: guestbook             # on peut sélectionner les pods avec ce label
+  template:                      # Template du pod (comme ton pod.yaml)
+    metadata:
+      labels:
+        app: guestbook           # Label CRUCIAL pour le Service
+    spec:
+      containers:
+      - name: guestbook-container
+        image: nginx:latest
+        ports:
+        - containerPort: 80

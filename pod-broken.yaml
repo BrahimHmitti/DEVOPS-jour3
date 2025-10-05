@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: test-pod-broken
+  labels:
+    app: test
+spec:
+  containers:
+  - name: broken-container
+    image: cette-image-nexiste-pas:latest
+    ports:
+    - containerPort: 3000

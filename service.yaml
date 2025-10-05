@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: guestbook-service
+  labels:
+    app: guestbook
+spec:
+  selector:
+    app: guestbook               # DOIT correspondre aux labels des pods !
+  ports:
+  - protocol: TCP
+    port: 80                     # Port du Service (ce qu'on contacte)
+    targetPort: 80               # Port du conteneur nginx
+  type: ClusterIP               # IP interne au cluster
