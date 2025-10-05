@@ -263,4 +263,112 @@ kubectl scale deployment guestbook-deployment --replicas=X
 
 **Application robuste et scalable déployée !** 🚀
 
+## ✅ Partie 4 : Déploiement avec Helm Chart
+
+### Concepts clés :
+- **Helm** : Gestionnaire de packages Kubernetes (comme npm/pip pour K8s)
+- **Chart** : Package Helm contenant templates + configuration
+- **Templates** : Manifests Kubernetes avec variables `{{ .Values.* }}`
+- **Values.yaml** : Fichier de configuration central
+
+### Structure chart créée :
+```
+guestbook-chart/
+├── Chart.yaml          # Métadonnées du chart
+├── values.yaml         # Configuration par défaut
+└── templates/
+    ├── deployment.yaml # Template avec variables
+    └── service.yaml    # Template avec variables
+```
+
+### Variables utilisées :
+```yaml
+replicaCount: 3
+image:
+  repository: nginx
+  tag: latest
+service:
+  port: 80
+```
+
+### Commandes maîtrisées :
+```bash
+helm create guestbook-chart
+helm template ./guestbook-chart
+helm install guestbook ./guestbook-chart
+helm upgrade guestbook ./guestbook-chart
+helm uninstall guestbook
+```
+
+### Avantages Helm découverts :
+- [x] Paramétrage facile via values.yaml
+- [x] Templating avec Go templates
+- [x] Gestion de versions
+- [x] Installation/mise à jour simplifiée
+
+**Déploiement Helm maîtrisé !** 📦
+
+## ✅ Partie 5 : Ajout de Redis avec Helm
+
+### Concepts clés :
+- **Chart officiel Bitnami** : Redis prêt à l'emploi
+- **Repository Helm** : Catalogue de charts publics
+- **Service Redis** : `redis-master` par défaut
+- **Variable d'environnement** : REDIS_HOST pour connecter l'app
+
+### Repository ajouté :
+```bash
+helm repo add bitnami https://charts.bitnami.com/bitnami
+```
+
+### Redis déployé :
+```bash
+helm install redis bitnami/redis
+```
+
+### Connexion guestbook-Redis :
+```yaml
+env:
+- name: REDIS_HOST
+  value: "redis-master"
+```
+
+### Tests de persistance :
+- [x] Message ajouté dans l'interface
+- [x] Pod guestbook redémarré
+- [x] Message toujours présent après redémarrage
+
+**Persistance Redis fonctionnelle !** 🗄️
+
+## ✅ Partie 6 : Probes de santé
+
+### Types de probes maîtrisées :
+- **Liveness probe** : Redémarre le pod si app "morte"
+- **Readiness probe** : Retire du trafic si app "pas prête"
+- **Startup probe** : Vérifie démarrage lent
+
+### Configuration ajoutée :
+```yaml
+livenessProbe:
+  httpGet:
+    path: /healthz
+    port: 3000
+readinessProbe:
+  httpGet:
+    path: /healthz
+    port: 3000
+```
+
+### Comportements observés :
+- Sans Redis : Pod "Not Ready" (probe /healthz retourne 500)
+- Avec Redis : Pod "Ready" (probe /healthz retourne 200)
+- Auto-récupération quand Redis revient
+
+### Commandes de diagnostic :
+```bash
+kubectl get events
+kubectl describe pod nom-pod
+```
+
+**Application auto-réparante avec probes !** ❤️‍🩹
 

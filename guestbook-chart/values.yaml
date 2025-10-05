@@ -1,0 +1,31 @@
+replicaCount: 3
+
+image:
+  repository: nginx
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 80
+
+redis:
+  enabled: false
+  host: "redis-master"
+
+probes:
+  enabled: false
+  liveness:
+    path: /healthz
+    port: 3000
+    initialDelaySeconds: 30
+    periodSeconds: 10
+  readiness:
+    path: /healthz
+    port: 3000
+    initialDelaySeconds: 5
+    periodSeconds: 5
+
+nameOverride: ""
+fullnameOverride: ""
