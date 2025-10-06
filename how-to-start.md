@@ -139,3 +139,78 @@ kubectl get events
 kubectl describe pod nom-du-pod
 kubectl logs nom-du-pod
 ```
+
+---
+
+## 📈 Partie 7 : Horizontal Pod Autoscaler (HPA)
+
+### Activation metrics server
+```bash
+minikube addons enable metrics-server
+kubectl get pods -n kube-system | grep metrics
+```
+
+### Vérification que metrics server fonctionne
+```bash
+kubectl top nodes
+kubectl top pods
+```
+
+### Ajout des resource requests dans values.yaml
+```bash
+vi guestbook-chart/values.yaml
+# Ajouter:
+# resources:
+#   requests:
+#     cpu: 100m
+#     memory: 128Mi
+#   limits:
+#     cpu: 500m
+#     memory: 512Mi
+```
+
+### Mise à jour du deployment avec resources
+```bash
+helm upgrade guestbook ./guestbook-chart
+```
+
+### Création et déploiement HPA
+```bash
+kubectl apply -f hpa.yaml
+kubectl get hpa
+```
+
+### Installation et test k6
+```bash
+wget https://github.com/grafana/k6/releases/download/v1.3.0/k6-v1.3.0-linux-amd64.tar.gz
+tar -xzf k6-v1.3.0-linux-amd64.tar.gz
+cp k6-v1.3.0-linux-amd64/k6 .
+chmod +x k6
+```
+
+### Tests de charge
+```bash
+# Terminal 1: Port-forward
+kubectl port-forward service/guestbook-guestbook-chart 9080:80
+
+# Terminal 2: Surveillance HPA
+kubectl get hpa -w
+
+# Terminal 3: Test de charge
+./k6 run stress-test.js
+```
+
+### Observation du scaling
+```bash
+kubectl get pods -l app.kubernetes.io/name=guestbook-chart
+kubectl top pods
+kubectl get hpa
+```
+
+### Vérification scale down
+```bash
+# Attendre quelques minutes après arrêt du test
+kubectl get hpa
+kubectl get pods -l app.kubernetes.io/name=guestbook-chart
+```
+

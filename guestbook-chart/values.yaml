@@ -1,4 +1,4 @@
-replicaCount: 3
+replicaCount: 5
 
 image:
   repository: nginx
@@ -11,21 +11,29 @@ service:
   targetPort: 80
 
 redis:
-  enabled: false
+  enabled: true
   host: "redis-master"
 
 probes:
-  enabled: false
+  enabled: true
   liveness:
-    path: /healthz
-    port: 3000
+    path: /
+    port: 80
     initialDelaySeconds: 30
     periodSeconds: 10
   readiness:
-    path: /healthz
-    port: 3000
+    path: /
+    port: 80
     initialDelaySeconds: 5
     periodSeconds: 5
 
 nameOverride: ""
 fullnameOverride: ""
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi

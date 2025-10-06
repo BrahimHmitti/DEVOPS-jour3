@@ -1,0 +1,74 @@
+# =================================================================
+# GitIgnore pour TP DevOps Kubernetes
+# =================================================================
+
+# Binaires téléchargés  (qui peuvent être retéléchargés)
+k6
+k6-v*
+kubectl
+minikube*
+*-amd64
+
+# Archives téléchargées
+*.tar.gz
+*.zip
+*.tgz
+
+# Dossiers d'extraction temporaires
+k6-v*/
+k9s_*/
+minikube-*/
+
+# Logs et fichiers temporaires
+*.log
+*.tmp
+*.temp
+quick-test.js
+info-tailles.sh
+
+# Fichiers de configuration locaux
+.kubeconfig
+.kube/
+*.local
+
+# Fichiers de sauvegarde
+*.bak
+*.backup
+*~
+
+# Fichiers OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Environnements virtuels
+venv/
+env/
+.env
+
+# Cache et builds
+.cache/
+node_modules/
+dist/
+build/
+
+
+
+# Résultats de tests
+test-results/
+coverage/
+
+# Helm charts téléchargés (gardons notre chart custom)
+charts/
+!guestbook-chart/
+
+# Secrets et certificats (ne jamais commiter)
+*.key
+*.crt
+*.pem
+secrets.yaml
+*secret*
+
+# Variables d'environnement
+.env.*

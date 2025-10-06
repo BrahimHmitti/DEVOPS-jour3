@@ -132,19 +132,6 @@ CLUSTER (plus grand)
 
 ---
 
-## 🤔 **Question 3 : Workers système vs namespaces**
-
-### **Ma question :**
-> "Les PID 1-29 sont des workers système comme kube-system ?"
-
-### **Résultat trouvé :**
-❌ **Confusion totale !** Ce sont 2 choses complètement différentes :
-- **PID 1-29** = Processus **DANS** le conteneur nginx
-- **kube-system** = Namespace Kubernetes qui contient d'**AUTRES pods** (DNS, API, etc.)
-- **Aucun lien** entre les deux !
-
----
-
 ## 🤔 **Question 4 : Règle "1 worker par CPU"**
 
 ### **Ma question :**
@@ -179,55 +166,10 @@ CLUSTER (plus grand)
 └── Il reste encore ~90% de CPU libre !
 ```
 
----
-
-## 🤔 **Question 6 : Commande `ps` non disponible**
-
-### **Ma question :**
-> "Pourquoi `kubectl exec guestbook-pod -- ps aux` ne marche pas ?"
-
-### **Résultat trouvé :**
-✅ **Image nginx minimaliste :**
-- L'image **nginx** ne contient que le strict nécessaire
-- **Pas d'outils de debug** comme `ps`, `top`, etc.
-- **Alternative :** Utiliser `kubectl logs`, `kubectl describe` ou installer temporairement
 
 ---
 
-## 🤔 **Question 7 : Logs d'accès web**
 
-### **Ma question :**
-> "Que signifient ces logs quand j'accède au site ?"
-
-### **Résultat trouvé :**
-✅ **Preuve que tout fonctionne !**
-```bash
-127.0.0.1 - - [01/Oct/2025:12:54:41 +0000] "GET / HTTP/1.1" 200 615
-```
-- **127.0.0.1** = Ton PC (localhost)
-- **GET /** = Page d'accueil demandée
-- **200** = Succès HTTP ✅
-- **615 bytes** = Taille de la réponse nginx
-
----
-
-## 📋 **Synthèse des apprentissages :**
-
-### ✅ **Concepts maîtrisés :**
-1. **Hiérarchie Kubernetes** : Cluster → Nodes → Namespaces → Pods → Containers
-2. **Workers nginx** : Processus internes optimisés (1 par CPU)
-3. **Namespaces** : Espaces logiques pour organiser les ressources
-4. **Réservation vs Utilisation** : nginx crée des workers mais n'utilise CPU que si nécessaire
-5. **Images minimalistes** : Contiennent uniquement l'essentiel
-6. **Monitoring** : kubectl logs/describe pour surveiller les applications
-
-### 🎯 **Erreurs corrigées :**
-- Workers nginx ≠ composants Kubernetes
-- PID conteneur ≠ namespaces Kubernetes  
-- 16 workers ≠ 16 CPU utilisés à 100%
-- Processus internes ≠ services système
-
-**Tu maîtrises maintenant parfaitement les bases de Kubernetes !** 🚀
 
 
 
@@ -371,4 +313,111 @@ kubectl describe pod nom-pod
 ```
 
 **Application auto-réparante avec probes !** ❤️‍🩹
+
+## ✅ Partie 7 : Horizontal Pod Autoscaler (HPA)
+
+### Concepts clés :
+- **HPA** : Scaling automatique basé sur les métriques CPU/mémoire
+- **Metrics Server** : Composant requis pour collecter les métriques
+- **Resource requests** : Obligatoires pour que HPA puisse calculer les pourcentages
+- **Seuils et comportements** : Configuration fine du scaling up/down
+
+### Prérequis activés :
+```bash
+minikube addons enable metrics-server
+```
+
+### Configuration HPA :
+```yaml
+minReplicas: 2
+maxReplicas: 10
+targetCPUUtilization: 50%
+```
+
+### Resource requests ajoutées :
+```yaml
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+```
+
+### Tests de charge réalisés :
+- **k6** installé et configuré
+- **Scripts de test** : load-test.js et stress-test.js
+- **Charge générée** : 200 utilisateurs virtuels simultanés
+
+### Résultats observés :
+- [x] **Scale up** : 2 → 10 pods lors de la charge (CPU 271%)
+- [x] **Auto-détection** : HPA réagit automatiquement
+- [x] **Performance maintenue** : Distribution de charge sur 10 pods
+- [x] **Seuils respectés** : CPU au-dessus de 50% déclenche le scaling
+
+### Commandes de surveillance :
+```bash
+kubectl get hpa -w
+kubectl top pods
+k6 run stress-test.js
+```
+
+**Scaling automatique maîtrisé !** 📈
+
+
+
+### 📋 Scripts de test créés
+- **`test-tp-complet.sh`** : Test automatique complet des parties 2-7
+- **`commandes-essentielles.sh`** : Résumé des commandes par partie
+- **`verifier-etat.sh`** : Vérification rapide de l'état du TP
+- **`README-scripts.md`** : Documentation complète des scripts
+
+### ✅ Toutes les parties maîtrisées
+
+#### **Partie 2 - Pod simple** 📦
+- Pod nginx déployé et accessible
+- Port-forward fonctionnel
+- Logs consultables
+
+#### **Partie 3 - Deployment + Service** 🔄
+- 3 replicas avec auto-réparation
+- Service avec load balancing
+- Rolling updates testés
+
+#### **Partie 4 - Chart Helm** ⚓
+- Templates configurables
+- Variables dans values.yaml
+- Déploiement et mise à jour via Helm
+
+#### **Partie 5 - Redis avec Helm** 🗄️
+- Redis déployé et connecté
+- Variable d'environnement REDIS_HOST
+- Persistance testée
+
+#### **Partie 6 - Probes de santé** ❤️‍🩹
+- Liveness et Readiness probes
+- Auto-récupération testée
+- Comportement sans Redis validé
+
+#### **Partie 7 - HPA (Scaling automatique)** 📈
+- Metrics server activé
+- Resource requests configurées
+- HPA avec seuil 50% CPU
+- Tests de charge avec k6
+- Scaling 2→10→2 pods validé
+
+### 🛠️ Commandes de test rapide
+```bash
+# Vérifier l'état
+./verifier-etat.sh
+
+# Lancer le test complet
+./test-tp-complet.sh
+
+# Voir toutes les commandes
+./commandes-essentielles.sh
+```
+
+
 
