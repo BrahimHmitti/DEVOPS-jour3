@@ -1,4 +1,35 @@
-# Guide de Test - Parties 4, 5 et 6
+# Guide de Test Complet - TP DevOps Kubernetes
+
+## 🎯 Tests Rapides
+
+### Test Complet (Parties 2-10)
+```bash
+# Test avec toutes les parties optionnelles
+./test-tp-complet-avec-optionnels.sh
+
+# Test de base uniquement (parties 2-7)
+./test-tp-complet.sh
+
+# Vérification rapide de l'état
+./verifier-etat.sh
+```
+
+### Tests Spécifiques des Parties Optionnelles
+```bash
+# Blue-Green Deployment
+./blue-green-switch.sh help
+./blue-green-switch.sh status
+
+# Kubeshark (Monitoring réseau)
+./kubeshark-manager.sh help
+./test-kubeshark.sh
+
+# External Secrets
+kubectl get externalsecret
+kubectl get secret redis-credentials -o yaml
+```
+
+---
 
 ## 🚀 Partie 4 : Déploiement avec Helm Chart
 
@@ -184,8 +215,120 @@ kubectl get hpa
 ```bash
 wget https://github.com/grafana/k6/releases/download/v1.3.0/k6-v1.3.0-linux-amd64.tar.gz
 tar -xzf k6-v1.3.0-linux-amd64.tar.gz
-cp k6-v1.3.0-linux-amd64/k6 .
-chmod +x k6
+sudo mv k6-v1.3.0-linux-amd64/k6 /usr/local/bin/
+k6 run load-test.js
+```
+
+---
+
+## 🔐 Partie 8 (Optionnel) : External Secrets Operator
+
+### Installation ESO
+```bash
+helm repo add external-secrets https://charts.external-secrets.io
+helm repo update
+helm install external-secrets external-secrets/external-secrets -n external-secrets-system --create-namespace
+```
+
+### Configuration RBAC et SecretStore
+```bash
+kubectl apply -f external-secrets-rbac.yaml
+kubectl apply -f secret-source.yaml
+kubectl apply -f secret-store.yaml
+```
+
+### Création ExternalSecret
+```bash
+kubectl apply -f external-secret.yaml
+kubectl get externalsecret
+kubectl get secret redis-credentials -o yaml
+```
+
+---
+
+## 🔄 Partie 9 (Optionnel) : Blue-Green Deployment
+
+### Déploiement des deux versions
+```bash
+# Script automatisé
+./blue-green-switch.sh deploy-blue
+./blue-green-switch.sh deploy-green
+kubectl apply -f blue-green-service.yaml
+```
+
+### Tests de basculement
+```bash
+# Voir l'état actuel
+./blue-green-switch.sh status
+
+# Basculer vers green
+./blue-green-switch.sh green
+
+# Basculer vers blue
+./blue-green-switch.sh blue
+
+# URL d'accès
+minikube service guestbook-bluegreen --url
+```
+
+---
+
+## 🦈 Partie 10 (Optionnel) : Kubeshark - Observation Réseau
+
+### Installation
+```bash
+helm repo add kubeshark https://helm.kubeshark.co
+helm repo update
+helm install kubeshark kubeshark/kubeshark -n kubeshark --create-namespace
+```
+
+### Démarrage de l'interface
+```bash
+# Script automatisé
+./kubeshark-manager.sh start
+
+# Ou manuellement
+kubectl port-forward -n kubeshark service/kubeshark-front 8899:80
+```
+
+### Test avec génération de trafic
+```bash
+# Test automatique complet
+./test-kubeshark.sh
+
+# Interface web
+# Ouvrir http://localhost:8899 dans le navigateur
+```
+
+### Observation des fonctionnalités
+- **Service Map**: Topologie des services
+- **Traffic**: Détails des requêtes
+- **Filters**: Filtrage par protocole/service
+- **Live capture**: Capture en temps réel
+
+---
+
+## 📊 Scripts de Test Disponibles
+
+### Scripts Principaux
+```bash
+./test-tp-complet-avec-optionnels.sh    # Test complet parties 2-10
+./test-tp-complet.sh                    # Test de base parties 2-7
+./verifier-etat.sh                      # Vérification rapide
+```
+
+### Scripts Spécialisés
+```bash
+./blue-green-switch.sh [blue|green|status|help]    # Gestion Blue-Green
+./kubeshark-manager.sh [start|stop|status|help]    # Gestion Kubeshark
+./test-kubeshark.sh                                 # Test réseau avec Kubeshark
+```
+
+### Scripts Utilitaires
+```bash
+./commandes-essentielles.sh            # Commandes de base
+./stress-test.js                        # Test de charge k6
+./load-test.js                          # Test de charge simple
 ```
 
 ### Tests de charge

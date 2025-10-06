@@ -407,16 +407,87 @@ k6 run stress-test.js
 - Tests de charge avec k6
 - Scaling 2→10→2 pods validé
 
+#### **Partie 8 - External Secrets Operator ** 🔐
+- ESO installé avec Helm dans namespace `external-secrets-system`
+- SecretStore configuré avec provider Kubernetes
+- RBAC configuré pour accès aux secrets
+- ExternalSecret synchronise automatiquement les secrets Redis
+- Refresh interval de 30 secondes
+- Template personnalisé pour transformation des données
+
+#### **Partie 9 - Blue-Green Deployment ** 🔄
+- Deux versions parallèles : blue (nginx:1.20) et green (nginx:1.21)
+- Service unique commutant entre les versions
+- Script `blue-green-switch.sh` pour gestion automatique
+- Basculement instantané sans downtime
+- Validation des pods avant basculement
+- Rollback possible vers version précédente
+
+#### **Partie 10 - Kubeshark ** 🦈
+- Installé avec Helm dans namespace `kubeshark`
+- Interface web sur port 8899
+- Capture en temps réel du trafic réseau
+- Analyse des protocoles (HTTP, DNS, Redis)
+- Visualisation des flux inter-services
+- Script `kubeshark-manager.sh` pour gestion
+
 ### 🛠️ Commandes de test rapide
 ```bash
 # Vérifier l'état
 ./verifier-etat.sh
 
-# Lancer le test complet
+# Lancer le test complet (parties 2-7)
 ./test-tp-complet.sh
+
+# Tests des parties optionnelles
+./blue-green-switch.sh status        # État Blue-Green
+./kubeshark-manager.sh status        # État Kubeshark
+./test-kubeshark.sh                  # Test complet avec observation
 
 # Voir toutes les commandes
 ./commandes-essentielles.sh
+```
+
+### 🎯 Nouvelles compétences acquises 
+
+#### **External Secrets Operator**
+```bash
+# Installation et gestion
+helm repo add external-secrets https://charts.external-secrets.io
+helm install external-secrets external-secrets/external-secrets -n external-secrets-system --create-namespace
+
+# Vérification
+kubectl get externalsecret
+kubectl get secretstore
+kubectl get secret redis-credentials -o yaml
+```
+
+#### **Blue-Green Deployment**
+```bash
+# Gestion des versions
+./blue-green-switch.sh deploy-blue     # Déployer version blue
+./blue-green-switch.sh deploy-green    # Déployer version green
+./blue-green-switch.sh blue            # Basculer vers blue
+./blue-green-switch.sh green           # Basculer vers green
+./blue-green-switch.sh status          # Voir l'état
+
+# Vérification manuelle
+kubectl get deployments -l deployment-strategy=blue-green
+kubectl get service guestbook-bluegreen -o jsonpath='{.spec.selector.version}'
+```
+
+#### **Kubeshark - Observation réseau**
+```bash
+# Gestion de l'interface
+./kubeshark-manager.sh start           # Démarrer (port 8899)
+./kubeshark-manager.sh stop            # Arrêter
+./kubeshark-manager.sh status          # État
+
+# Test avec génération de trafic
+./test-kubeshark.sh                    # Test complet automatique
+
+# Port-forward manuel
+kubectl port-forward -n kubeshark service/kubeshark-front 8899:80
 ```
 
 

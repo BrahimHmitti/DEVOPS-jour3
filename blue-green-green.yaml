@@ -1,0 +1,50 @@
+# Blue-Green Deployment - Version 2 (Green)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: guestbook-green
+  labels:
+    app: guestbook
+    version: green
+    deployment-strategy: blue-green
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: guestbook
+      version: green
+  template:
+    metadata:
+      labels:
+        app: guestbook
+        version: green
+    spec:
+      containers:
+      - name: guestbook
+        image: nginx:1.21  # Version plus récente
+        ports:
+        - containerPort: 80
+        env:
+        - name: VERSION
+          value: "green-v1.21"
+        - name: COLOR
+          value: "green"
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 5
+          periodSeconds: 5

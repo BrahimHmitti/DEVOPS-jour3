@@ -1,0 +1,18 @@
+# Service pour Blue-Green deployment - pointe initialement vers blue
+apiVersion: v1
+kind: Service
+metadata:
+  name: guestbook-bluegreen
+  labels:
+    app: guestbook
+    deployment-strategy: blue-green
+spec:
+  type: NodePort
+  ports:
+  - port: 80
+    targetPort: 80
+    protocol: TCP
+    name: http
+  selector:
+    app: guestbook
+    version: blue  # Active la version blue initialement
