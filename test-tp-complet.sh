@@ -17,10 +17,26 @@ echo "🧹 Étape 0: Nettoyage des anciens déploiements"
 echo "-----------------------------------------------"
 
 # Supprimer tous les anciens déploiements
-kubectl delete deployment --all --ignore-not-found=true
-kubectl delete service --all --ignore-not-found=true --field-selector='metadata.name!=kubernetes'
-kubectl delete pod --all --ignore-not-found=true
-kubectl delete hpa --all --ignore-not-found=true
+kubectl delete deployment --all --ignore-not-found=true || true
+kubectl delete service --all --ignore-not-found=true || true
+# Préserver le service kubernetes
+kubectl apply -f - <<EOF
+apiVersion: v1
+kind: Service
+metadata:
+  name: kubernetes
+  namespace: default
+spec:
+  clusterIP: 10.96.0.1
+  ports:
+  - name: https
+    port: 443
+    protocol: TCP
+    targetPort: 8443
+  type: ClusterIP
+EOF
+kubectl delete pod --all --ignore-not-found=true || true
+kubectl delete hpa --all --ignore-not-found=true || true
 helm uninstall guestbook --ignore-not-found || true
 helm uninstall redis --ignore-not-found || true
 
